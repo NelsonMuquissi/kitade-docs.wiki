@@ -1,191 +1,206 @@
-# 📘 Documentação Técnica – Kitade
+# 📘 Documentação Técnica – Projeto Kitade
+
+**Versão:** 1.0  
+**Data:** 09/07/2025  
+**Responsável Técnico:** Adilson Fernandes  
+**Equipa Técnica:** UX/UI, Frontend, Backend, QA, DevOps  
 
 ---
 
-## 🧭 1. Visão Geral do Sistema
+## 🧭 Visão Geral
 
-**Kitade** é uma plataforma de pagamentos voltada para o setor informal em Angola.
+**Nome do Projeto:** Kitade  
+**Slogan:** O teu dinheiro, do teu jeito  
 
-Permite que vendedores **sem conta bancária**:
-- Recebam pagamentos digitais (QR Code ou referência).
-- Guardem o dinheiro em segurança.
-- Realizem levantamentos com agentes.
-- Interajam com parceiros financeiros.
+**Objetivo:**  
+Prover uma solução digital de **pagamentos e gestão financeira inclusiva** para o setor informal angolano. Permite que vendedores recebam pagamentos digitais, guardem valores de forma segura e utilizem serviços financeiros **sem conta bancária**, tanto em smartphones quanto em telefones analógicos (USSD).
 
-### Principais Componentes:
-- **App Mobile em React Native**
-- **Interface USSD**
-- **Backend API**
-- **Conta de custódia no Banco Parceiro**
-- **Painel Web Admin**
-- **Integrações Bancárias e Multicaixa**
+**Público-alvo:**  
+- Zungueiras  
+- Mototaxistas  
+- Kupapatas  
+- População não bancarizada  
+- Usuários com baixa literacia digital  
 
 ---
 
-## 🛠️ 2. Arquitetura do Sistema
+## 🛠️ Funcionalidades Principais (MVP)
 
-[Dispositivos Usuário]
+| Funcionalidade             | Descrição                                                       | Tipo de Utilizador            |
+|----------------------------|-----------------------------------------------------------------|--------------------------------|
+| **Registo**                | Cadastro via telefone com OTP por SMS                          | Todos                         |
+| **Login**                  | Sessão autenticada com número e PIN                             | Todos                         |
+| **Geração de QR Code**     | Criar QR único por transação                                    | Todos                         |
+| **Geração de Referência**  | Alternativa para quem não tem leitor de QR                     | Todos                         |
+| **Histórico de Transações**| Consultar todas as transações                                   | Todos                         |
+| **Visualização de Saldo**  | Mostrar saldo atualizado                                       | Todos                         |
+| **Modo Offline**           | Operar mesmo com conectividade limitada                        | Todos                         |
+| **Integração USSD**        | Menu simplificado em telefones sem internet                    | Telefones básicos             |
+| **Interface Simples**      | Design minimalista com ícones e textos acessíveis              | Todos                         |
+
+---
+
+## 🧩 Arquitectura Técnica
+
+[Dispositivos do Utilizador]
 ├─ App Mobile (React Native)
-└─ USSD (telefones básicos)
+└─ USSD (Telefones básicos)
 ↓
-[API Gateway / Backend] ↔ [Banco Parceiro / Sistemas Multicaixa]
+[API Gateway / Backend]
+└─ Node.js + NestJS
 ↓
-[Base de Dados + Serviços Internos]
+[Base de Dados]
+└─ PostgreSQL + Redis
 ↓
-[Dashboard Admin / Financeiro]
+[Painel Web Admin]
+└─ React + Tailwind CSS
+↓
+[Integrações]
+└─ Bancos Parceiros / Multicaixa / SMS Provider
 
-
-### Tecnologias:
-- **App Mobile**: React Native (iOS/Android)
-- **USSD**: Plataforma Twilio-like
-- **Backend/API**: Node.js + Express
-- **Banco de Dados**: PostgreSQL + Redis
-- **Cache**: Redis
-- **Autenticação**: JWT + PIN criptografado
-- **Segurança**: TLS 1.2 + AES
-- **Admin Web**: React + Material UI
-- **Infraestrutura**: AWS ou DigitalOcean
 
 ---
 
-## 🔐 3. Fluxos de Transação
+## 📱 Mobile App
 
-### 3.1 Registo de Usuário
-1. Inserção do número de telemóvel
-2. Recebimento de código OTP (SMS)
-3. Definição de PIN de 4 dígitos
-4. Criação de perfil digital
+### Framework:
+- **React Native**
+- Armazenamento local: SQLite ou AsyncStorage
 
----
-
-### 3.2 Receber Pagamento por Referência
-1. Gerar referência única (UUID+checksum)
-2. Cliente paga via Multicaixa Express / banco
-3. Webhook confirma pagamento
-4. Backend atualiza saldo e notifica cliente
-
----
-
-### 3.3 Receber Pagamento via QR Code
-1. Gerar QR Code com dados da transação
-2. Cliente escaneia no Multicaixa
-3. Webhook confirma pagamento
-4. Backend atualiza saldo
+### Telas:
+1. Onboarding (Slides educativos)
+2. Registo/Login (OTP SMS)
+3. Dashboard (Saldo e atalhos)
+4. Receber Pagamento (QR Code e Referência)
+5. Histórico
+6. Perfil/Configurações
+7. Ajuda / FAQ
 
 ---
 
-### 3.4 Levantamento no Agente
-1. Cliente solicita código de levantamento
-2. Apresenta PIN e código ao agente
-3. Agente confirma operação
-4. Backend atualiza base de dados
+## 🔗 Integração USSD
+
+**Principais Ações:**
+- Consultar Saldo
+- Ver Histórico
+- Gerar Referência
+
+**Exemplo de Menu:**
+
+*500#
+1 - Ver Saldo
+2 - Gerar Referência
+3 - Histórico
+
+
+**Parceria:**
+Operadoras móveis (Unitel, Movicel)
 
 ---
 
-## 💾 4. Estrutura de Dados (Resumo)
+## 🧠 Regras de Negócio
 
-| Tabela        | Campos principais                                                  |
-|---------------|--------------------------------------------------------------------|
-| `users`       | id, telefone, pin_hash, created_at                                 |
-| `wallets`     | user_id, saldo (centavos bigint)                                   |
-| `transactions`| tipo, valor, status, timestamps                                    |
-| `references`  | id, user_id, valor, estado, created_at                             |
-| `qr_codes`    | referencia_id, qr_data, estado, expira_em                          |
-| `agent_requests`| user_id, valor, estado                                           |
-| `logs`        | eventos de sistema                                                |
-| `notifications`| mensagens enviadas                                               |
+- Cada utilizador é identificado por número único
+- QR Codes e referências têm validade e expiração
+- Transações offline são sincronizadas quando houver conexão
+- Comissão aplicada apenas em transações entre contas verificadas
+- Dados sensíveis são criptografados ponta-a-ponta
 
 ---
 
-## 🧩 5. Integrações Bancárias
+## ⚙️ Backend/API
 
-- **Banco Parceiro (conta de custódia)**
-  - Receber pagamentos
-  - Executar levantamentos via API
+**Stack Tecnológico:**
+- Node.js + NestJS
+- PostgreSQL
+- Redis
+- Twilio/Parceiro local (SMS)
 
-- **Multicaixa Express**
-  - Leitura de QR / referência
-  - Webhooks de confirmação
+**Principais Endpoints:**
 
-- **Operadora USSD**
-  - Envio e receção de menus
-  - Sessões autenticadas
-
----
-
-## 🔄 6. Cron de Sincronização
-
-Tarefas diárias:
-- Reconciliação de entradas e mismatches
-- Alertas de saldo negativo
-- Relatórios financeiros
+| Método | Rota                   | Função                                   |
+|--------|------------------------|------------------------------------------|
+| POST   | `/auth/register`       | Registo de utilizador                    |
+| POST   | `/auth/verify`         | Verificação OTP                          |
+| GET    | `/user/profile`        | Dados do perfil                          |
+| GET    | `/wallet/balance`      | Consultar saldo                          |
+| POST   | `/transaction/receive` | Criar referência ou QR                   |
+| GET    | `/transaction/history` | Listar transações                        |
+| GET    | `/ussd/menu`           | Gerar menu USSD                          |
 
 ---
 
-## 🎯 7. Segurança & Conformidade
+## 🔐 Segurança
 
-- TLS 1.2 em todas as comunicações
-- Criptografia AES dos dados sensíveis
-- PIN criptografado
-- Logs de auditoria completos
-- Separação dos dados por usuário
-- MFA para painel administrativo
-- Conformidade com GDPR / Lei Angolana de Proteção de Dados
+- TLS 1.2 nas APIs
+- Criptografia AES de dados sensíveis (PIN, tokens)
+- Autenticação JWT
+- Rate limiting contra abusos
+- Monitoramento e logs de auditoria
 
 ---
 
-## 🧪 8. Fluxo de Desenvolvimento
+## ⚙️ Deployment & Infraestrutura
 
-| Etapa             | Atividades Principais                                        |
-|-------------------|--------------------------------------------------------------|
-| **Requisitos**    | Workshops com vendedores informais                          |
-| **Prototipagem**  | UI/UX e validação com usuários reais                        |
-| **Desenvolvimento MVP** | App React Native, USSD, Backend, integrações banco       |
-| **Testes Internos** | Unitários, API, performance, segurança                     |
-| **Piloto**        | 50–100 vendedores em Luanda                                  |
-| **Deploy Beta**   | Rollout inicial com suporte local                            |
-| **Escala**        | Expansão nacional e novas features                           |
+- **Mobile:** Google Play e APK direto
+- **Backend:** VPS ou Kubernetes (AWS/DigitalOcean)
+- **Base de Dados:** PostgreSQL com backups automáticos
+- **CI/CD:** GitHub Actions + Docker
 
 ---
 
-## 📊 9. Monitorização & Dashboard
+## ✅ QA e Testes
 
-- Painel Admin Web:
-  - Visão geral das transações
-  - Logs de acesso e eventos
-  - Alertas automáticos
-  - Relatórios em CSV
-
----
-
-## 🚀 10. Roadmap Futuro
-
-- **Funcionalidades**:
-  - Poupança digital
-  - Microcrédito
-  - Seguros
-
-- **Expansão**:
-  - Cooperativas e bancos parceiros
-  - Internacionalização
+- Unitários: Jest, React Native Testing Library
+- Testes manuais com e sem internet
+- Simulação USSD (emuladores e dispositivos reais)
+- Beta test com vendedores informais
 
 ---
 
-## 🛡️ 11. Considerações Regulatórias
+## 📊 Monitorização & Painel Admin
 
-- Mapeamento legal para serviços de pagamento
-- Licenças do Banco Nacional de Angola
-- Documentação prévia ao piloto
+- Painel web com visão de transações
+- Alertas de saldo negativo e referências expiradas
+- Logs de atividade
+- Exportação de relatórios CSV
 
 ---
 
-## 📎 12. Anexos Técnicos
+## 🚀 Roadmap Futuro
 
-- Diagramas de sequência (registo, pagamentos, levantamento)
-- Definição completa das APIs REST
-- Especificação QR Code
-- Mapa de erros e mensagens
-- Especificação USSD
+- Poupança digital
+- Microcrédito
+- Seguro de saúde
+- Painel empresarial
+- API pública para parceiros
+
+---
+
+## 📂 Anexos
+
+- Wireframes UX (a criar)
+- Diagramas de fluxo de dados
+- Termos de uso e política de privacidade
+- Manual do utilizador
+
+---
+
+## 🎨 Fluxo de Dados (Visual)
+
+
+[Cliente Mobile / USSD]
+↓
+[API Backend]
+↓
+[Banco Parceiro]
+
+
+---
+
+## 📄 Considerações Finais
+
+O **Kitade** promove **inclusão financeira real**, com uma solução prática, acessível e segura para o mercado informal angolano.
 
 ---
 
